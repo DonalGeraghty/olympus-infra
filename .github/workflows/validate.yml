@@ -1,0 +1,37 @@
+name: Terraform validation
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.12.2
+          terraform_wrapper: false
+      - name: Formatting
+        run: terraform fmt -check -recursive
+      - name: Validate configurations without backends
+        run: |
+          set -euo pipefail
+          for root in bootstrap modules/foundation environments/production; do
+            terraform -chdir="$root" init -backend=false -input=false
+            terraform -chdir="$root" validate
+          done
+      - name: Mocked Terraform tests (no GCP credentials)
+        run: |
+          terraform -chdir=bootstrap test
+          terraform -chdir=modules/foundation test
+      - name: Inventory syntax and baseline guard tests
+        run: |
+          bash -n scripts/inventory.sh
+          python3 -m unittest discover -s scripts -p 'test_*.py' -v

@@ -1,0 +1,23 @@
+# Terraform state, plan, credentials and local environment inputs
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.plan
+*.plan.json
+*.tfvars
+*.tfvars.json
+*.auto.tfvars
+*.auto.tfvars.json
+*.tfbackend
+!*.tfvars.example
+!*.tfbackend.example
+crash.log
+crash.*.log
+gha-creds-*.json
+application_default_credentials.json
+.env
+.env.*
+__pycache__/
+*.pyc
+# Do not ignore .terraform.lock.hcl; commit verified lockfiles when generated.

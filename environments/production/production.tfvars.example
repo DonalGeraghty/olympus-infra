@@ -1,0 +1,14 @@
+# Copy privately to terraform.tfvars. Fill with verified values, not assumptions.
+project_id = "example-project"
+region     = "europe-west1"
+
+# Empty by default. Populate one resource at a time after inventory and review,
+# then import BEFORE considering any apply. Known repository names are nyx,
+# janus-api, praxis-mcp; verify each format, mode, description, labels, KMS,
+# cleanup/scanning settings and tag policy. Nyx currently pushes latest.
+repositories = {}
+
+# Existing named user-managed identities include nyx-ui-runtime, janus-api,
+# praxis-mcp-runtime, minerva-sheets-reader and github-deployer.
+# Verify exact values first. Do not adopt Google-managed service agents.
+service_accounts = {}

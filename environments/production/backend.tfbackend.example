@@ -1,0 +1,2 @@
+bucket = "example-unique-olympus-state-bucket"
+prefix = "olympus/production"
