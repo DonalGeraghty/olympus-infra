@@ -4,19 +4,21 @@ Infrastructure as Code for the Nyx, Janus and Praxis ecosystem. [Atlas](https://
 
 ## Status — initial adoption foundation
 
-Existing Google Cloud production resources are **not Terraform-managed yet**. This repository does not deploy applications, provision cloud resources on merge, or contain real credentials. The first implementation covers an independently bootstrapped state bucket and opt-in Artifact Registry and user-managed service account resources. Before adopting any existing resource, inspect it privately, import it, and obtain a no-change plan. Configuration is initially empty by default.
+Existing Google Cloud production resources are **not Terraform-managed yet**. This repository does not deploy applications, provision cloud resources on merge, or contain real credentials. The implementation covers an independently bootstrapped state bucket, opt-in Artifact Registry and user-managed service account resources, enabled APIs and additive IAM members. Before adopting any existing resource, inspect it privately, import it, and obtain a no-change plan. Configuration is initially empty by default.
 
 | Directory | Purpose |
 | --- | --- |
 | bootstrap/ | Separate Terraform root for a protected state bucket |
 | modules/foundation/ | Reusable Docker registry and service-account resources |
+| modules/access/ | Opt-in API enablement and individual scoped IAM members |
+| inventory/ | Atlas-derived non-active candidate inventory |
 | environments/production/ | GCS-backed composition for the existing project |
 | scripts/ | Read-only inventory and strict baseline plan checker |
 | docs/ | Adoption procedure, ownership and next phases |
 
 ## Start here
 
-1. Read [adoption guide](docs/adoption.md) and [ownership boundaries](docs/ownership.md).
+1. Read [Atlas-derived candidate inventory](docs/atlas-adoption.md), [adoption guide](docs/adoption.md) and [ownership boundaries](docs/ownership.md).
 2. Run the read-only inventory against the intended project using an authorized identity. Do not copy production output into the public repository.
 3. Review the bootstrap state bucket plan separately; only create/import it after explicit approval.
 4. Initialize the production GCS backend, select and import matching resources in small batches, and require a no-change plan.

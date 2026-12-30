@@ -12,6 +12,13 @@ module "foundation" {
   service_accounts = var.service_accounts
 }
 
+module "access" {
+  source = "../../modules/access"
+
+  project_id = var.project_id
+  access     = var.access
+}
+
 output "repository_ids" {
   value = module.foundation.repository_ids
 }

@@ -23,7 +23,7 @@ jobs:
       - name: Validate configurations without backends
         run: |
           set -euo pipefail
-          for root in bootstrap modules/foundation environments/production; do
+          for root in bootstrap modules/foundation modules/access environments/production; do
             terraform -chdir="$root" init -backend=false -input=false
             terraform -chdir="$root" validate
           done
@@ -31,7 +31,8 @@ jobs:
         run: |
           terraform -chdir=bootstrap test
           terraform -chdir=modules/foundation test
-      - name: Inventory syntax and baseline guard tests
+          terraform -chdir=modules/access test
+      - name: Inventory checks and baseline guard tests
         run: |
           bash -n scripts/inventory.sh
           python3 -m unittest discover -s scripts -p 'test_*.py' -v

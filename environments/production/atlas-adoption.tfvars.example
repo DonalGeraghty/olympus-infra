@@ -1,0 +1,99 @@
+# ATLAS CANDIDATES ONLY — NOT VERIFIED OR ACTIVE.
+# Transfer individual verified entries to a private terraform.tfvars.
+# Do not uncomment or apply wholesale. Fill every unknown from live metadata.
+# The placeholder project ID intentionally fails validation.
+project_id = "REPLACE_WITH_VERIFIED_PROJECT_ID"
+region     = "europe-west1"
+
+# Source: inventory/atlas.json.
+# Known registry IDs/region; live format, mode, description, labels, KMS,
+# cleanup/scanning and tag policy must match before import.
+repositories = {
+  # nyx = {
+  #   location       = "europe-west1"
+  #   immutable_tags = null # VERIFY: workflow requires mutable latest
+  # }
+  # janus-api = {
+  #   location       = "europe-west1"
+  #   immutable_tags = null # VERIFY
+  # }
+  # praxis-mcp = {
+  #   location       = "europe-west1"
+  #   immutable_tags = null # VERIFY
+  # }
+}
+
+# Reported identities; fill exact display_name, description and disabled state.
+service_accounts = {
+  # github-deployer       = {}
+  # janus-api             = {}
+  # minerva-sheets-reader = {}
+  # nyx-ui-runtime        = {}
+  # praxis-mcp-runtime    = {}
+}
+
+# Only direct, unconditional, verified existing grants. The actual project ID
+# and principal identifiers must be filled privately before any import.
+access = {
+  enabled_apis = [
+    # "run.googleapis.com",
+    # "artifactregistry.googleapis.com",
+    # "firestore.googleapis.com",
+    # "cloudkms.googleapis.com",
+    # "secretmanager.googleapis.com",
+    # "cloudscheduler.googleapis.com",
+    # "iam.googleapis.com",
+    # "iamcredentials.googleapis.com",
+    # "sts.googleapis.com",
+    # "sheets.googleapis.com",
+    # "logging.googleapis.com",
+    # "monitoring.googleapis.com",
+    # "serviceusage.googleapis.com",
+  ]
+  project_roles = {
+    # janus_datastore = {
+    #   role   = "roles/datastore.user"
+    #   member = "serviceAccount:janus-api@PROJECT_ID.iam.gserviceaccount.com"
+    # }
+  }
+  service_account_roles = {
+    # janus_sheets = {
+    #   account_id = "minerva-sheets-reader"
+    #   role       = "roles/iam.serviceAccountTokenCreator"
+    #   member     = "serviceAccount:janus-api@PROJECT_ID.iam.gserviceaccount.com"
+    # }
+    # Add verified actAs grants and repository-ID-specific WIF principals individually.
+  }
+  registry_roles = {
+    # nyx_writer = {
+    #   location   = "europe-west1"
+    #   repository = "nyx"
+    #   role       = "roles/artifactregistry.writer"
+    #   member     = "serviceAccount:github-deployer@PROJECT_ID.iam.gserviceaccount.com"
+    # }
+    # Repeat for verified janus-api and praxis-mcp repository grants.
+  }
+  run_roles = {
+    # praxis_deployer = {
+    #   location = "europe-west1"
+    #   name     = "praxis-mcp"
+    #   role     = "roles/run.developer"
+    #   member   = "serviceAccount:github-deployer@PROJECT_ID.iam.gserviceaccount.com"
+    # }
+    # Nyx and Janus reported roles/run.admin; confirm exact direct scope.
+  }
+  kms_roles = {
+    # janus_key_access = {
+    #   crypto_key_id = "projects/PROJECT_ID/locations/europe-west1/keyRings/janus-gate/cryptoKeys/user-openai-keys"
+    #   role          = "roles/cloudkms.cryptoKeyEncrypterDecrypter"
+    #   member        = "serviceAccount:janus-api@PROJECT_ID.iam.gserviceaccount.com"
+    # }
+  }
+  secret_roles = {
+    # praxis_upstream = {
+    #   secret_id = "VERIFIED_SECRET_ID"
+    #   role      = "roles/secretmanager.secretAccessor"
+    #   member    = "serviceAccount:praxis-mcp-runtime@PROJECT_ID.iam.gserviceaccount.com"
+    # }
+  }
+}

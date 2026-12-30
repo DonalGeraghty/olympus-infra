@@ -7,7 +7,8 @@
 | GCS state bucket | New bootstrap root, subject to approval | Separate state and access boundary |
 | Cloud Run images/revisions | Nyx, Janus, Praxis release workflows | Remain with application repos |
 | Cloud Run runtime configuration and invocation IAM | Existing service configuration and app workflows | Defer until explicit field ownership and secret migration |
-| IAM, federation and API enablement | Existing manually provisioned configuration | Inventory, verify effective access, then import narrowly |
+| IAM and API enablement | Existing manually provisioned configuration | Opt-in access module for direct additive members and confirmed enabled APIs; audit before import |
+| Federation | Existing manually provisioned configuration | Inventory only; provider/trust configuration deferred |
 | Firestore, indexes, KMS and secrets | Existing cloud resources | Defer; protect against deletion and keep payloads out of state |
 | Scheduler, monitoring | Existing cloud resources or unverified | Inspect actual setup before modeling |
 | Kubernetes | Not implemented | Separate later experiment; Cloud Run remains production |

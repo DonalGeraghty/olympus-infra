@@ -1,0 +1,423 @@
+{
+  "provenance": {
+    "reviewed": "2026-12-30",
+    "atlas_commit": "76d91fc5aee0128e6d113a5d8ee109515402015b",
+    "atlas": {
+      "cloud": "https://github.com/DonalGeraghty/atlas-docs/blob/76d91fc5aee0128e6d113a5d8ee109515402015b/infrastructure/google-cloud.md",
+      "iam": "https://github.com/DonalGeraghty/atlas-docs/blob/76d91fc5aee0128e6d113a5d8ee109515402015b/infrastructure/service-accounts.md",
+      "deployment": "https://github.com/DonalGeraghty/atlas-docs/blob/76d91fc5aee0128e6d113a5d8ee109515402015b/infrastructure/cloud-deployment.md",
+      "firestore": "https://github.com/DonalGeraghty/atlas-docs/blob/76d91fc5aee0128e6d113a5d8ee109515402015b/infrastructure/firestore.md",
+      "operations": "https://github.com/DonalGeraghty/atlas-docs/blob/76d91fc5aee0128e6d113a5d8ee109515402015b/infrastructure/cloud-operations.md"
+    },
+    "workflows": {
+      "nyx-ui": "https://github.com/DonalGeraghty/nyx-ui/blob/94627766f46e6c09b5b50283d8201186de3be49a/.github/workflows/deploy-gcp.yml",
+      "janus-api": "https://github.com/DonalGeraghty/janus-api/blob/a8a3cfa901239699afa9914563db7660120fef69/.github/workflows/deploy.yml",
+      "praxis-mcp": "https://github.com/DonalGeraghty/praxis-mcp/blob/a48007ca73dcda3ced54705ba12a68bdae5ab7ed/.github/workflows/deploy.yml"
+    },
+    "live_verified": false,
+    "note": "Candidate inventory only; workflow configuration and reported settings are not proof of actual live resources. Null means unknown, not a desired default."
+  },
+  "region": "europe-west1",
+  "project_id": null,
+  "artifact_registry": {
+    "nyx": {
+      "location": "europe-west1",
+      "format": "DOCKER",
+      "image": "nyx",
+      "mode": null,
+      "description": null,
+      "labels": null,
+      "kms_key_name": null,
+      "immutable_tags": null,
+      "cleanup_policies": null,
+      "vulnerability_scanning": null,
+      "workflow_requires_mutable_latest": true,
+      "evidence": "deployment_workflow",
+      "adoption": "verify_then_import"
+    },
+    "janus-api": {
+      "location": "europe-west1",
+      "format": "DOCKER",
+      "image": "janus-api",
+      "mode": null,
+      "description": null,
+      "labels": null,
+      "kms_key_name": null,
+      "immutable_tags": null,
+      "cleanup_policies": null,
+      "vulnerability_scanning": null,
+      "workflow_requires_mutable_latest": false,
+      "evidence": "deployment_workflow",
+      "adoption": "verify_then_import"
+    },
+    "praxis-mcp": {
+      "location": "europe-west1",
+      "format": "DOCKER",
+      "image": "praxis-mcp",
+      "mode": null,
+      "description": null,
+      "labels": null,
+      "kms_key_name": null,
+      "immutable_tags": null,
+      "cleanup_policies": null,
+      "vulnerability_scanning": null,
+      "workflow_requires_mutable_latest": false,
+      "evidence": "deployment_workflow",
+      "adoption": "verify_then_import"
+    }
+  },
+  "service_accounts": {
+    "github-deployer": {
+      "display_name": null,
+      "description": null,
+      "disabled": null,
+      "evidence": "atlas_reported",
+      "adoption": "verify_then_import"
+    },
+    "janus-api": {
+      "display_name": null,
+      "description": null,
+      "disabled": null,
+      "evidence": "atlas_reported",
+      "adoption": "verify_then_import"
+    },
+    "minerva-sheets-reader": {
+      "display_name": null,
+      "description": null,
+      "disabled": null,
+      "evidence": "atlas_reported",
+      "adoption": "verify_then_import"
+    },
+    "nyx-ui-runtime": {
+      "display_name": null,
+      "description": null,
+      "disabled": null,
+      "evidence": "atlas_reported",
+      "adoption": "verify_then_import"
+    },
+    "praxis-mcp-runtime": {
+      "display_name": null,
+      "description": null,
+      "disabled": null,
+      "evidence": "atlas_reported",
+      "adoption": "verify_then_import"
+    }
+  },
+  "excluded_identities": {
+    "default_compute": {
+      "reason": "Reported Editor grant; audit consumers and effective policy before any change."
+    },
+    "retired": [
+      "aether-github-deployer",
+      "firebase-service-account",
+      "github-actions",
+      "janus-gate",
+      "master-service-account"
+    ],
+    "google_managed_agents": "Do not adopt or recreate."
+  },
+  "cloud_run": {
+    "nyx": {
+      "runtime_account": "nyx-ui-runtime",
+      "runtime_account_evidence": "atlas_reported_workflow_uses_variable",
+      "port": 8080,
+      "memory": "512Mi",
+      "cpu": 1,
+      "min_instances": 0,
+      "max_instances": 10,
+      "timeout_seconds": null,
+      "public_invocation": true,
+      "startup_probe": {
+        "path": "/health",
+        "port": 8080,
+        "initial_delay_seconds": 0,
+        "timeout_seconds": 2,
+        "period_seconds": 5,
+        "failure_threshold": 12
+      },
+      "liveness_probe": {
+        "path": "/health",
+        "port": 8080,
+        "initial_delay_seconds": 5,
+        "timeout_seconds": 2,
+        "period_seconds": 30,
+        "failure_threshold": 3
+      },
+      "evidence": "deployment_workflow",
+      "adoption": "deferred"
+    },
+    "janus-api": {
+      "runtime_account": "janus-api",
+      "port": 8080,
+      "memory": "512Mi",
+      "cpu": 1,
+      "min_instances": null,
+      "max_instances": 10,
+      "timeout_seconds": 300,
+      "public_invocation": true,
+      "evidence": "deployment_workflow",
+      "adoption": "deferred"
+    },
+    "praxis-mcp": {
+      "runtime_account": "praxis-mcp-runtime",
+      "port": 8080,
+      "memory": "512Mi",
+      "cpu": 1,
+      "min_instances": 0,
+      "max_instances": 2,
+      "timeout_seconds": null,
+      "public_invocation": true,
+      "evidence": "atlas_reported_initial_settings_workflow_updates_image_only",
+      "adoption": "deferred"
+    }
+  },
+  "iam_candidates": [
+    {
+      "scope": "artifact_registry",
+      "target": "nyx",
+      "role": "roles/artifactregistry.writer",
+      "account": "github-deployer",
+      "evidence": "atlas_reported_design",
+      "verified": false
+    },
+    {
+      "scope": "artifact_registry",
+      "target": "janus-api",
+      "role": "roles/artifactregistry.writer",
+      "account": "github-deployer",
+      "evidence": "atlas_reported_design",
+      "verified": false
+    },
+    {
+      "scope": "artifact_registry",
+      "target": "praxis-mcp",
+      "role": "roles/artifactregistry.writer",
+      "account": "github-deployer",
+      "evidence": "atlas_reported_design",
+      "verified": false
+    },
+    {
+      "scope": "cloud_run",
+      "target": "nyx",
+      "role": "roles/run.admin",
+      "account": "github-deployer",
+      "evidence": "atlas_reported_design",
+      "verified": false
+    },
+    {
+      "scope": "cloud_run",
+      "target": "janus-api",
+      "role": "roles/run.admin",
+      "account": "github-deployer",
+      "evidence": "atlas_reported_design",
+      "verified": false
+    },
+    {
+      "scope": "cloud_run",
+      "target": "praxis-mcp",
+      "role": "roles/run.developer",
+      "account": "github-deployer",
+      "evidence": "atlas_reported_design",
+      "verified": false
+    },
+    {
+      "scope": "service_account",
+      "target": "nyx-ui-runtime",
+      "role": "roles/iam.serviceAccountUser",
+      "account": "github-deployer",
+      "evidence": "atlas_reported_design",
+      "verified": false
+    },
+    {
+      "scope": "service_account",
+      "target": "janus-api",
+      "role": "roles/iam.serviceAccountUser",
+      "account": "github-deployer",
+      "evidence": "atlas_reported_design",
+      "verified": false
+    },
+    {
+      "scope": "service_account",
+      "target": "praxis-mcp-runtime",
+      "role": "roles/iam.serviceAccountUser",
+      "account": "github-deployer",
+      "evidence": "atlas_reported_design",
+      "verified": false
+    },
+    {
+      "scope": "project",
+      "target": "PROJECT_ID",
+      "role": "roles/datastore.user",
+      "account": "janus-api",
+      "evidence": "atlas_reported_design",
+      "verified": false
+    },
+    {
+      "scope": "service_account",
+      "target": "minerva-sheets-reader",
+      "role": "roles/iam.serviceAccountTokenCreator",
+      "account": "janus-api",
+      "evidence": "atlas_reported_design",
+      "verified": false
+    },
+    {
+      "scope": "kms_key",
+      "target": "janus-gate/user-openai-keys",
+      "role": "roles/cloudkms.cryptoKeyEncrypterDecrypter",
+      "account": "janus-api",
+      "evidence": "atlas_reported_design",
+      "verified": false
+    },
+    {
+      "scope": "secret",
+      "target": null,
+      "role": "roles/secretmanager.secretAccessor",
+      "account": "praxis-mcp-runtime",
+      "note": "Verify exact individual secret IDs and current attachments.",
+      "evidence": "atlas_reported_design",
+      "verified": false
+    },
+    {
+      "scope": "service_account",
+      "target": "github-deployer",
+      "role": "roles/iam.workloadIdentityUser",
+      "principal": null,
+      "note": "Verify repository-ID-specific principal sets; do not broaden trust.",
+      "evidence": "atlas_reported_design",
+      "verified": false
+    }
+  ],
+  "federation": {
+    "issuer": "https://token.actions.githubusercontent.com",
+    "pool_id": null,
+    "provider_id": null,
+    "attribute_mapping": null,
+    "attribute_condition": null,
+    "reported_restrictions": [
+      "approved repository owner",
+      "main branch",
+      "repository-ID-specific bindings"
+    ],
+    "evidence": "atlas_reported",
+    "adoption": "deferred_until_audit"
+  },
+  "api_candidates": [
+    {
+      "name": "run.googleapis.com",
+      "enabled": null,
+      "evidence": "atlas_service_catalogue_dependency"
+    },
+    {
+      "name": "artifactregistry.googleapis.com",
+      "enabled": null,
+      "evidence": "atlas_service_catalogue_dependency"
+    },
+    {
+      "name": "firestore.googleapis.com",
+      "enabled": null,
+      "evidence": "atlas_service_catalogue_dependency"
+    },
+    {
+      "name": "cloudkms.googleapis.com",
+      "enabled": null,
+      "evidence": "atlas_service_catalogue_dependency"
+    },
+    {
+      "name": "secretmanager.googleapis.com",
+      "enabled": null,
+      "evidence": "atlas_service_catalogue_dependency"
+    },
+    {
+      "name": "cloudscheduler.googleapis.com",
+      "enabled": null,
+      "evidence": "atlas_service_catalogue_dependency"
+    },
+    {
+      "name": "iam.googleapis.com",
+      "enabled": null,
+      "evidence": "atlas_service_catalogue_dependency"
+    },
+    {
+      "name": "iamcredentials.googleapis.com",
+      "enabled": null,
+      "evidence": "atlas_service_catalogue_dependency"
+    },
+    {
+      "name": "sts.googleapis.com",
+      "enabled": null,
+      "evidence": "atlas_service_catalogue_dependency"
+    },
+    {
+      "name": "sheets.googleapis.com",
+      "enabled": null,
+      "evidence": "atlas_service_catalogue_dependency"
+    },
+    {
+      "name": "logging.googleapis.com",
+      "enabled": null,
+      "evidence": "atlas_service_catalogue_dependency"
+    },
+    {
+      "name": "monitoring.googleapis.com",
+      "enabled": null,
+      "evidence": "atlas_service_catalogue_dependency"
+    },
+    {
+      "name": "serviceusage.googleapis.com",
+      "enabled": null,
+      "evidence": "atlas_service_catalogue_dependency"
+    }
+  ],
+  "kms": {
+    "region": "europe-west1",
+    "key_ring": "janus-gate",
+    "crypto_key": "user-openai-keys",
+    "purpose": "encrypt/decrypt existing provider credentials",
+    "key_settings": null,
+    "evidence": "janus_workflow",
+    "adoption": "deferred_preserve_key_and_versions"
+  },
+  "secret_manager": {
+    "refs": [
+      {
+        "environment_variable": "JANUS_NUTRITION_TOKEN",
+        "secret_id": null,
+        "status": "reported_active"
+      },
+      {
+        "environment_variable": "PRAXIS_ACCESS_TOKEN",
+        "secret_id": null,
+        "status": "reported_historical_private_test"
+      }
+    ],
+    "replication": null,
+    "evidence": "atlas_reported",
+    "adoption": "deferred_metadata_only"
+  },
+  "firestore": {
+    "database_id": null,
+    "location": null,
+    "edition": null,
+    "mode": null,
+    "backup_pitr": null,
+    "indexes": null,
+    "evidence": "atlas_source_and_reported",
+    "adoption": "deferred"
+  },
+  "scheduler": {
+    "job_name": "nyx-push-reminders",
+    "schedule": "every five minutes (historical)",
+    "region": null,
+    "state": null,
+    "target": "Janus internal reminder dispatch",
+    "evidence": "atlas_historical",
+    "adoption": "deferred_do_not_import_shared_credential"
+  },
+  "monitoring": {
+    "alerts": null,
+    "retention": null,
+    "budgets": null,
+    "evidence": "atlas_unverified",
+    "adoption": "deferred"
+  }
+}
