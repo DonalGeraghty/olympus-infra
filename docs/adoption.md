@@ -12,6 +12,8 @@ bash scripts/inventory.sh PROJECT_ID europe-west1
 
 The script lists selected metadata, not effective IAM or all regional resources; a permission failure stops the script. Privately inspect individual repository descriptions, Docker mode and tag policies, KMS, cleanup/scanning settings, and service-account display names, descriptions and disabled states. Inventory other regions, IAM roles/federation, Firestore protection/indexes, billing and scheduler separately. Never publish raw inventory or secret values.
 
+For each registry, inspect the presence of the Docker configuration block as well as the tag policy. Set `immutable_tags = null` only for a verified absent block. Use `false` or `true` for an explicit block. Leave unverified repositories out of the map entirely.
+
 ## 2. Bootstrap remote state (separate approval)
 
 Bootstrap uses a separate local state initially. Choose an approved globally unique bucket and project; do not reuse an application data bucket. The GCS backend requires a pre-existing bucket and provides locking; this configuration enables versioning, uniform access, public access prevention and non-forced deletion.
