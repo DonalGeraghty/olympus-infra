@@ -74,9 +74,9 @@ After foundation baseline, import confirmed API enablement and direct unconditio
 
 ## 6. Subsequent phases
 
-- Adopt the access module above, then model a dedicated infrastructure identity and repository-specific federation only after inventory and approval. Avoid authoritative whole-policy IAM resources.
+- Review the dedicated [manual plan identity](production-plan.md) separately from application identities. Avoid authoritative whole-policy IAM resources.
 - Design Cloud Run image/configuration ownership before adding its resources. Preserve Firestore, KMS, Secret Manager metadata, Scheduler and live access policies; never manage secret payloads in state.
-- Add protected workflow-dispatch plan/apply with short-lived WIF, reviewed plan artifact handling and manual environment approval once state and ownership are ready. Keep PR validation unprivileged; no automatic apply on main.
+- Design separately approved deployment access only after validating manual plans and recovery. Keep PR validation unprivileged and the planner read-only.
 - Add drift checks and rollback/recovery exercises; take particular care with stateful services.
 - Keep Kubernetes experimental until separately approved.
 

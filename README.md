@@ -2,9 +2,9 @@
 
 Infrastructure as Code for the Nyx, Janus and Praxis ecosystem. [Atlas](https://github.com/DonalGeraghty/atlas-docs) owns cross-project architecture; Olympus owns infrastructure configuration and its tests.
 
-## Status — initial adoption foundation
+## Status — incremental adoption
 
-Existing Google Cloud production resources are **not Terraform-managed yet**. This repository does not deploy applications, provision cloud resources on merge, or contain real credentials. The implementation covers an independently bootstrapped state bucket, opt-in Artifact Registry and user-managed service account resources, enabled APIs and additive IAM members. Before adopting any existing resource, inspect it privately, import it, and obtain a no-change plan. Configuration is initially empty by default.
+See [Atlas](https://github.com/DonalGeraghty/atlas-docs/blob/main/infrastructure/olympus.md) for verified production coverage. The committed defaults select no resources. Always use the complete private configuration with the existing production state. Merging code does not deploy applications or apply infrastructure changes.
 
 | Directory | Purpose |
 | --- | --- |
@@ -24,6 +24,8 @@ Existing Google Cloud production resources are **not Terraform-managed yet**. Th
 4. Initialize the production GCS backend, select and import matching resources in small batches, and require a no-change plan.
 5. Keep application release workflows unchanged until an explicit ownership handoff.
 
-Local tooling: Terraform 1.12.2, Google provider 7.30.0, Google Cloud CLI for inventory, Python 3 for the plan guard. Use Application Default Credentials locally, never JSON service-account keys committed to Git. CI is offline with respect to Google Cloud: formatting, provider schema validation, mocked Terraform tests, and plan-guard tests. No automated plan against live resources or apply workflow exists yet.
+Local tooling includes Terraform 1.12.2, Google provider 7.30.0, Google Cloud CLI for inventory and Python 3 for the plan guard. Use Application Default Credentials locally. PR validation runs formatting, provider schema checks, mocked Terraform tests and Python tests without Google Cloud credentials.
+
+The [manual production plan](docs/production-plan.md) uses a separate read-only identity. There is no apply workflow.
 
 See the [Atlas roadmap](https://github.com/DonalGeraghty/atlas-docs/blob/main/roadmap.md) for the longer-term Terraform and Kubernetes plan.
