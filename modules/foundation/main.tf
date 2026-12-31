@@ -10,8 +10,12 @@ resource "google_artifact_registry_repository" "docker" {
   labels        = each.value.labels
   kms_key_name  = each.value.kms_key_name
 
-  docker_config {
-    immutable_tags = each.value.immutable_tags
+  # An absent block and an explicit false are distinct on imported repositories.
+  dynamic "docker_config" {
+    for_each = each.value.immutable_tags[*]
+    content {
+      immutable_tags = docker_config.value
+    }
   }
 
   lifecycle {

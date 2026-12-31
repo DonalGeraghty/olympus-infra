@@ -13,6 +13,25 @@ run "nothing_is_managed_by_default" {
   }
 }
 
+run "preserve_absent_docker_config" {
+  command = plan
+
+  variables {
+    project_id = "example-project"
+    repositories = {
+      existing = {
+        location       = "europe-west1"
+        immutable_tags = null
+      }
+    }
+  }
+
+  assert {
+    condition     = length(google_artifact_registry_repository.docker["existing"].docker_config) == 0
+    error_message = "A verified absent Docker configuration must stay absent."
+  }
+}
+
 run "explicit_resources_only" {
   command = plan
 

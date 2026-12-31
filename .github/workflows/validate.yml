@@ -24,7 +24,7 @@ jobs:
         run: |
           set -euo pipefail
           for root in bootstrap modules/foundation modules/access environments/production; do
-            terraform -chdir="$root" init -backend=false -input=false
+            terraform -chdir="$root" init -backend=false -input=false -lockfile=readonly
             terraform -chdir="$root" validate
           done
       - name: Mocked Terraform tests (no GCP credentials)

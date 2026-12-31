@@ -12,6 +12,8 @@ bash scripts/inventory.sh PROJECT_ID europe-west1
 
 The script lists selected metadata, not effective IAM or all regional resources; a permission failure stops the script. Privately inspect individual repository descriptions, Docker mode and tag policies, KMS, cleanup/scanning settings, and service-account display names, descriptions and disabled states. Inventory other regions, IAM roles/federation, Firestore protection/indexes, billing and scheduler separately. Never publish raw inventory or secret values.
 
+For each registry, inspect the presence of the Docker configuration block as well as the tag policy. Set `immutable_tags = null` only for a verified absent block. Use `false` or `true` for an explicit block. Leave unverified repositories out of the map entirely.
+
 ## 2. Bootstrap remote state (separate approval)
 
 Bootstrap uses a separate local state initially. Choose an approved globally unique bucket and project; do not reuse an application data bucket. The GCS backend requires a pre-existing bucket and provides locking; this configuration enables versioning, uniform access, public access prevention and non-forced deletion.
@@ -38,7 +40,9 @@ cp production.tfvars.example terraform.tfvars
 terraform init -backend-config=backend.tfbackend
 ```
 
-Do not initialize with a local fallback for production. Obtain the provider lockfile on a trusted network, review and commit it before real adoption. Never copy a state file between environments without a reviewed migration. Use the same backend prefix consistently. Before an import, securely back up current state if it exists; don't print it.
+Do not initialize with a local fallback for production. Never copy a state file between environments without a reviewed migration. Use the same backend prefix consistently. Before an import, securely back up current state if it exists and keep its contents private.
+
+CI checks the committed provider locks with `-lockfile=readonly`. When changing the provider pin, run `terraform providers lock -platform=linux_amd64 -platform=windows_amd64` in each independently initialized directory (bootstrap, environments/production, modules/access and modules/foundation). Verify the provider signer and review lockfile changes before committing. The module locks cover standalone tests. The production root selects providers for its child modules.
 
 ## 4. Import one existing resource at a time
 
