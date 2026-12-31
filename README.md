@@ -26,6 +26,18 @@ See [Atlas](https://github.com/DonalGeraghty/atlas-docs/blob/main/infrastructure
 
 Local tooling includes Terraform 1.12.2, Google provider 7.30.0, Google Cloud CLI for inventory and Python 3 for the plan guard. Use Application Default Credentials locally. PR validation runs formatting, provider schema checks, mocked Terraform tests and Python tests without Google Cloud credentials.
 
-The [manual production plan](docs/production-plan.md) uses a separate read-only identity. There is no apply workflow.
+The [daily and manual production plan](docs/production-plan.md) uses a separate read-only identity. There is no apply workflow.
+
+## Terraform security scan
+
+The [validation workflow](.github/workflows/validate.yml) runs a separate Trivy job on pull requests, pushes to main and manual validation. It verifies the pinned binary checksum and fails on high or critical Terraform misconfigurations. Update the version and checksum together when refreshing the scanner and its bundled checks.
+
+The [synthetic inputs](tests/security.tfvars.example) exercise opt-in module paths without cloud credentials or production values. Static checks can miss grants whose target resource is absent from the configuration. Continue reviewing live policies separately.
+
+To reproduce the CI check in a clean checkout with Trivy 0.77.0 and an empty cache, run
+
+```sh
+trivy config --misconfig-scanners terraform --skip-check-update --tf-exclude-downloaded-modules --tf-vars tests/security.tfvars.example --severity HIGH,CRITICAL --exit-code 1 .
+```
 
 See the [Atlas roadmap](https://github.com/DonalGeraghty/atlas-docs/blob/main/roadmap.md) for the longer-term Terraform and Kubernetes plan.
