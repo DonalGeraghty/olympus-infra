@@ -38,7 +38,9 @@ cp production.tfvars.example terraform.tfvars
 terraform init -backend-config=backend.tfbackend
 ```
 
-Do not initialize with a local fallback for production. Obtain the provider lockfile on a trusted network, review and commit it before real adoption. Never copy a state file between environments without a reviewed migration. Use the same backend prefix consistently. Before an import, securely back up current state if it exists; don't print it.
+Do not initialize with a local fallback for production. Never copy a state file between environments without a reviewed migration. Use the same backend prefix consistently. Before an import, securely back up current state if it exists and keep its contents private.
+
+CI checks the committed provider locks with `-lockfile=readonly`. When changing the provider pin, run `terraform providers lock -platform=linux_amd64 -platform=windows_amd64` in each independently initialized directory (bootstrap, environments/production, modules/access and modules/foundation). Verify the provider signer and review lockfile changes before committing. The module locks cover standalone tests. The production root selects providers for its child modules.
 
 ## 4. Import one existing resource at a time
 
