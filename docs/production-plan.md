@@ -1,0 +1,26 @@
+# Manual production plan
+
+The owner can run [Production Terraform plan](../.github/workflows/production-plan.yml) from GitHub Actions after the workflow reaches `main`. Select **Run workflow**, choose **main** and run it outside any import, state maintenance or deployment window. There are no inputs. Check that the job actually ran and the summary confirms the expected resource count. A skipped job provides no evidence.
+
+## What it checks
+
+The [runner](../scripts/production_plan.py) initializes the existing GCS backend with a read-only provider lockfile, refreshes the production plan and checks the exact set of managed addresses derived from private inputs. Group counts in `GROUPS` guard against missing configuration. The job fails on changes, drift, incomplete plans, missing resources or output changes. It never applies a plan.
+
+The planner cannot write a state lock, so it uses `-lock=false`. Workflow concurrency serializes GitHub checks only. Discard a result if another operator changed state during the check. The result is a point-in-time comparison of configured resources. It cannot certify effective IAM or application health.
+
+## Access and inputs
+
+- The `production-plan` environment permits only the `main` branch. The workflow requires a manual dispatch by the owner. Its job has repository contents read and OIDC token issuance permissions. Pull requests use the separate validation workflow.
+- The dedicated federation provider checks the repository and owner IDs, actor ID, event, ref, workflow path and environment. The planner uses short-lived credentials. Its custom roles cover resource and policy metadata, object listing on the state bucket and reading the production state object. No secret payload access or infrastructure write permission is needed.
+- The environment secrets `OLYMPUS_PROVIDER`, `OLYMPUS_PLANNER` and `OLYMPUS_BUCKET` identify the federation provider, planner account and backend. `OLYMPUS_INPUTS_B64` holds the complete private production variables JSON encoded as base64 for transport. Base64 provides no confidentiality. Store it only as an encrypted environment secret. Never include secret payloads, keys or Terraform state.
+- When adoption changes, review the expected counts, update the private input snapshot and run a fresh check. Restrict changes to main, workflows, scripts, Terraform and provider locks. Environment branch restrictions alone cannot protect inputs against malicious code merged into main.
+
+## Investigating failures
+
+Terraform output, provider diagnostics, configuration values and plan files stay out of public logs and artifacts. The temporary directory is removed at exit. Keep debug logging off.
+
+1. For a skipped job or authentication error, verify the dispatch owner, branch, environment rules and federation condition. Check the planner bindings before changing permissions.
+2. For initialization errors, confirm the provider lockfile, existing backend and state read access. For inventory errors, reconcile the private snapshot with the last approved imports.
+3. For drift or changes, reproduce a fresh plan privately with the [adoption guide](adoption.md). Check metadata changes as well as policy members. Never bypass the guard or reuse a CI plan for apply. Any state correction needs separate approval.
+
+References include [GitHub OIDC claims](https://docs.github.com/en/actions/reference/security/oidc), [Google deployment pipeline federation](https://cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines) and the [Terraform GCS backend](https://developer.hashicorp.com/terraform/language/backend/gcs).

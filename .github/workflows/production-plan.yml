@@ -1,0 +1,40 @@
+name: Production Terraform plan
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: olympus-production-plan
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: github.repository == 'DonalGeraghty/olympus-infra' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    environment: production-plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_version: 1.12.2
+          terraform_wrapper: false
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
+        with:
+          workload_identity_provider: ${{ secrets.OLYMPUS_PROVIDER }}
+          service_account: ${{ secrets.OLYMPUS_PLANNER }}
+          create_credentials_file: true
+          export_environment_variables: true
+          request_reason: Olympus production baseline
+      - name: Check production baseline
+        env:
+          OLYMPUS_BUCKET: ${{ secrets.OLYMPUS_BUCKET }}
+          OLYMPUS_INPUTS_B64: ${{ secrets.OLYMPUS_INPUTS_B64 }}
+        run: python3 scripts/production_plan.py
