@@ -1,6 +1,10 @@
-# Manual production plan
+# Daily and manual production plans
 
-The owner can run [Production Terraform plan](../.github/workflows/production-plan.yml) from GitHub Actions after the workflow reaches `main`. Select **Run workflow**, choose **main** and run it outside any import, state maintenance or deployment window. There are no inputs. Check that the job actually ran and the summary confirms the expected resource count. A skipped job provides no evidence.
+[Production Terraform plan](../.github/workflows/production-plan.yml) requests a daily check at **07:17 UTC** on `main`. Check the Actions history for the latest completed job and its resource count. A skipped or missing run provides no evidence. Drift fails the job. No separate notification channel is configured.
+
+The owner can also select **Run workflow** on **main** outside any import, state maintenance or deployment window. There are no inputs. If a scheduled check overlaps maintenance, repeat it manually afterward.
+
+GitHub can delay scheduled jobs and can disable schedules in inactive public repositories. Keep the owner as the schedule actor. If a run is skipped after a cron or default branch change, check the actor and re-enable the schedule as the owner. See [GitHub schedule behavior](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
 
 ## What it checks
 
@@ -10,7 +14,7 @@ The planner cannot write a state lock, so it uses `-lock=false`. Workflow concur
 
 ## Access and inputs
 
-- The `production-plan` environment permits only the `main` branch. The workflow requires a manual dispatch by the owner. Its job has repository contents read and OIDC token issuance permissions. Pull requests use the separate validation workflow.
+- The `production-plan` environment permits only the `main` branch. Both schedule and manual dispatch require the owner as actor and triggering actor. The job has repository contents read and OIDC token issuance permissions. Pull requests use the separate validation workflow.
 - The dedicated federation provider checks the repository and owner IDs, actor ID, event, ref, workflow path and environment. The planner uses short-lived credentials. Its custom roles cover resource and policy metadata, object listing on the state bucket and reading the production state object. No secret payload access or infrastructure write permission is needed.
 - The environment secrets `OLYMPUS_PROVIDER`, `OLYMPUS_PLANNER` and `OLYMPUS_BUCKET` identify the federation provider, planner account and backend. `OLYMPUS_INPUTS_B64` holds the complete private production variables JSON encoded as base64 for transport. Base64 provides no confidentiality. Store it only as an encrypted environment secret. Never include secret payloads, keys or Terraform state.
 - When adoption changes, review the expected counts, update the private input snapshot and run a fresh check. Restrict changes to main, workflows, scripts, Terraform and provider locks. Environment branch restrictions alone cannot protect inputs against malicious code merged into main.
