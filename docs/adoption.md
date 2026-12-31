@@ -4,7 +4,7 @@ This is a procedure, not authorization to change production. The examples below 
 
 ## 1. Inventory (read only)
 
-Use an existing authorized read-only identity. Confirm the project and region from the console, inspect the application workflows and [Atlas inventory](https://github.com/DonalGeraghty/atlas-docs/blob/main/infrastructure/google-cloud.md). Run:
+Start from the [Atlas-derived candidate inventory](atlas-adoption.md) and its pinned sources. Use an existing authorized read-only identity. Confirm the project and region from the console, inspect the application workflows and [Atlas inventory](https://github.com/DonalGeraghty/atlas-docs/blob/main/infrastructure/google-cloud.md). Run:
 
 ```bash
 bash scripts/inventory.sh PROJECT_ID europe-west1
@@ -42,7 +42,7 @@ Do not initialize with a local fallback for production. Obtain the provider lock
 
 ## 4. Import one existing resource at a time
 
-Populate the corresponding map with the exact settings discovered in step 1. Do not copy production metadata into public Git; keep the local configuration private until sanitized. Example only, after verifying the named resources:
+Populate the corresponding map with the exact settings discovered in step 1. The non-active [Atlas candidate tfvars](../environments/production/atlas-adoption.tfvars.example) contains names and illustrative scoped grants; transfer only individually verified settings. Do not copy production metadata into public Git; keep the local configuration private until sanitized. Example only, after verifying the named resources:
 
 ```bash
 terraform import 'module.foundation.google_artifact_registry_repository.docker["nyx"]' \
@@ -64,9 +64,13 @@ terraform show -json baseline.tfplan | python3 ../../scripts/check_plan.py
 
 A green gate is a no-change baseline for **configured** resources only, not a complete inventory. If it reports create/update/delete/replacement or drift, stop and reconcile configuration with observed reality; do not apply the change to make it match the code. Review human-readable plan and state privately. Do not post JSON to GitHub. Repeat after each batch, and record sanitized evidence in Atlas.
 
-## 5. Subsequent phases
+## 5. Access adoption (separate approval)
 
-- Model enabled APIs (without disabling on destroy), IAM member grants, dedicated infrastructure identity and repository-specific federation only after inventory and approval. Avoid authoritative whole-policy IAM resources.
+After foundation baseline, import confirmed API enablement and direct unconditional individual IAM members through `module.access`. Never import inherited permissions as direct grants. For example, an enabled API uses the ID `PROJECT_ID/run.googleapis.com` at `module.access.google_project_service.enabled["run.googleapis.com"]`. For IAM imports, consult the provider's resource-specific import format; verify target and role/member identity first. The module uses only additive member resources, rejects public and broad owner/editor grants, and leaves APIs enabled on deletion. Conditional grants and WIF provider configuration are deferred; do not use guessed principal-set values. Require the same no-change baseline before continuing.
+
+## 6. Subsequent phases
+
+- Adopt the access module above, then model a dedicated infrastructure identity and repository-specific federation only after inventory and approval. Avoid authoritative whole-policy IAM resources.
 - Design Cloud Run image/configuration ownership before adding its resources. Preserve Firestore, KMS, Secret Manager metadata, Scheduler and live access policies; never manage secret payloads in state.
 - Add protected workflow-dispatch plan/apply with short-lived WIF, reviewed plan artifact handling and manual environment approval once state and ownership are ready. Keep PR validation unprivileged; no automatic apply on main.
 - Add drift checks and rollback/recovery exercises; take particular care with stateful services.

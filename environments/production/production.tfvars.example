@@ -12,3 +12,7 @@ repositories = {}
 # praxis-mcp-runtime, minerva-sheets-reader and github-deployer.
 # Verify exact values first. Do not adopt Google-managed service agents.
 service_accounts = {}
+
+# Confirm actual API and direct scoped member grants before opting in.
+# For source-derived candidates, see atlas-adoption.tfvars.example.
+access = {}
