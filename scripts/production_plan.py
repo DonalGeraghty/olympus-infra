@@ -35,7 +35,7 @@ def expected_addresses(inputs):
             raise ValueError("Unexpected inventory")
         for name in items:
             addresses.add(f"module.{resource}[{json.dumps(name, ensure_ascii=False)}]")
-    for service in ("praxis", "nyx"):
+    for service in ("praxis", "nyx", "janus"):
         settings = inputs.get(service)
         if settings is not None:
             if not isinstance(settings, dict) or not settings:
