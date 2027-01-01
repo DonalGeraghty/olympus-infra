@@ -1,41 +1,9 @@
 variable "nyx" {
   description = "Private runtime settings for the existing Nyx service. Null keeps adoption disabled."
   type = object({
-    image                  = string
-    service_account        = string
-    ingress                = string
-    launch_stage           = string
-    description            = string
-    execution_environment  = string
-    session_affinity       = bool
-    timeout                = string
-    concurrency            = number
-    service_min_instances  = number
-    service_max_instances  = number
-    revision_min_instances = number
-    revision_max_instances = number
-    port                   = number
-    port_name              = string
-    cpu                    = string
-    memory                 = string
-    cpu_idle               = bool
-    startup_cpu_boost      = bool
-    startup_probe = object({
-      initial_delay_seconds = number
-      timeout_seconds       = number
-      period_seconds        = number
-      failure_threshold     = number
-      port                  = number
-      path                  = string
-    })
-    liveness_probe = object({
-      initial_delay_seconds = number
-      timeout_seconds       = number
-      period_seconds        = number
-      failure_threshold     = number
-      port                  = number
-      path                  = string
-    })
+    image           = string
+    service_account = string
+    description     = string
   })
   default = null
 }
@@ -47,63 +15,63 @@ resource "google_cloud_run_v2_service" "nyx" {
   location            = var.region
   name                = "nyx"
   description         = var.nyx.description
-  ingress             = var.nyx.ingress
-  launch_stage        = var.nyx.launch_stage
+  ingress             = "INGRESS_TRAFFIC_ALL"
+  launch_stage        = "GA"
   deletion_protection = true
 
   scaling {
-    min_instance_count = var.nyx.service_min_instances
-    max_instance_count = var.nyx.service_max_instances
+    min_instance_count = 0
+    max_instance_count = 20
   }
 
   template {
     service_account                  = var.nyx.service_account
-    execution_environment            = var.nyx.execution_environment
-    max_instance_request_concurrency = var.nyx.concurrency
-    session_affinity                 = var.nyx.session_affinity
-    timeout                          = var.nyx.timeout
+    execution_environment            = ""
+    max_instance_request_concurrency = 80
+    session_affinity                 = false
+    timeout                          = "300s"
 
     scaling {
-      min_instance_count = var.nyx.revision_min_instances
-      max_instance_count = var.nyx.revision_max_instances
+      min_instance_count = 0
+      max_instance_count = 10
     }
 
     containers {
       image = var.nyx.image
 
       ports {
-        container_port = var.nyx.port
-        name           = var.nyx.port_name
+        container_port = 8080
+        name           = "http1"
       }
 
       resources {
         limits = {
-          cpu    = var.nyx.cpu
-          memory = var.nyx.memory
+          cpu    = "1"
+          memory = "512Mi"
         }
-        cpu_idle          = var.nyx.cpu_idle
-        startup_cpu_boost = var.nyx.startup_cpu_boost
+        cpu_idle          = true
+        startup_cpu_boost = true
       }
 
       startup_probe {
-        initial_delay_seconds = var.nyx.startup_probe.initial_delay_seconds
-        timeout_seconds       = var.nyx.startup_probe.timeout_seconds
-        period_seconds        = var.nyx.startup_probe.period_seconds
-        failure_threshold     = var.nyx.startup_probe.failure_threshold
+        initial_delay_seconds = 0
+        timeout_seconds       = 2
+        period_seconds        = 5
+        failure_threshold     = 12
         http_get {
-          path = var.nyx.startup_probe.path
-          port = var.nyx.startup_probe.port
+          path = "/health"
+          port = 8080
         }
       }
 
       liveness_probe {
-        initial_delay_seconds = var.nyx.liveness_probe.initial_delay_seconds
-        timeout_seconds       = var.nyx.liveness_probe.timeout_seconds
-        period_seconds        = var.nyx.liveness_probe.period_seconds
-        failure_threshold     = var.nyx.liveness_probe.failure_threshold
+        initial_delay_seconds = 5
+        timeout_seconds       = 2
+        period_seconds        = 30
+        failure_threshold     = 3
         http_get {
-          path = var.nyx.liveness_probe.path
-          port = var.nyx.liveness_probe.port
+          path = "/health"
+          port = 8080
         }
       }
     }
