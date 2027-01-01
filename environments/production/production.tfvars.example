@@ -14,5 +14,4 @@ repositories = {}
 service_accounts = {}
 
 # Confirm actual API and direct scoped member grants before opting in.
-# For source-derived candidates, see atlas-adoption.tfvars.example.
 access = {}
