@@ -8,7 +8,7 @@ GitHub can delay scheduled jobs and can disable schedules in inactive public rep
 
 ## What it checks
 
-The [runner](../scripts/production_plan.py) initializes the existing GCS backend with a read-only provider lockfile, refreshes the production plan and checks the exact set of managed addresses derived from private inputs. Group counts in `GROUPS` guard against missing configuration. When the private input selects Praxis, the checker also requires its Cloud Run service address. The job fails on changes, drift, incomplete plans, missing resources or output changes. It never applies a plan.
+The [runner](../scripts/production_plan.py) initializes the existing GCS backend with a read-only provider lockfile, refreshes the production plan and checks the exact set of managed addresses derived from private inputs. Group counts in `GROUPS` guard against missing configuration. The checker requires the Cloud Run service address for each opted-in application. The job fails on changes, drift, incomplete plans, missing resources or output changes. It never applies a plan.
 
 The planner cannot write a state lock, so it uses `-lock=false`. Workflow concurrency serializes GitHub checks only. Discard a result if another operator changed state during the check. The result is a point-in-time comparison of configured resources. It cannot certify effective IAM or application health.
 

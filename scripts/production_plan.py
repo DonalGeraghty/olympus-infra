@@ -35,11 +35,12 @@ def expected_addresses(inputs):
             raise ValueError("Unexpected inventory")
         for name in items:
             addresses.add(f"module.{resource}[{json.dumps(name, ensure_ascii=False)}]")
-    praxis = inputs.get("praxis")
-    if praxis is not None:
-        if not isinstance(praxis, dict) or not praxis:
-            raise ValueError("Invalid Praxis configuration")
-        addresses.add("google_cloud_run_v2_service.praxis[0]")
+    for service in ("praxis", "nyx"):
+        settings = inputs.get(service)
+        if settings is not None:
+            if not isinstance(settings, dict) or not settings:
+                raise ValueError("Invalid Cloud Run configuration")
+            addresses.add(f"google_cloud_run_v2_service.{service}[0]")
     return addresses
 
 
