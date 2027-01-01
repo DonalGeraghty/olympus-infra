@@ -1,23 +1,9 @@
 variable "praxis" {
   description = "Private runtime settings for the existing Praxis service. Null keeps adoption disabled. Env values must be non-secret."
   type = object({
-    image                  = string
-    service_account        = string
-    ingress                = string
-    launch_stage           = string
-    description            = string
-    execution_environment  = string
-    session_affinity       = bool
-    timeout                = string
-    concurrency            = number
-    service_max_instances  = number
-    revision_max_instances = number
-    port                   = number
-    port_name              = string
-    cpu                    = string
-    memory                 = string
-    cpu_idle               = bool
-    startup_cpu_boost      = bool
+    image           = string
+    service_account = string
+    description     = string
     environment = list(object({
       name  = string
       value = optional(string)
@@ -26,13 +12,6 @@ variable "praxis" {
         version = string
       }))
     }))
-    startup_probe = object({
-      initial_delay_seconds = number
-      timeout_seconds       = number
-      period_seconds        = number
-      failure_threshold     = number
-      port                  = number
-    })
   })
   default = null
 
@@ -52,6 +31,12 @@ variable "praxis" {
   }
 }
 
+locals {
+  praxis_public_environment = {
+    PRAXIS_AUTH_MODE = "oauth"
+  }
+}
+
 resource "google_cloud_run_v2_service" "praxis" {
   count = var.praxis == null ? 0 : 1
 
@@ -59,44 +44,47 @@ resource "google_cloud_run_v2_service" "praxis" {
   location            = var.region
   name                = "praxis-mcp"
   description         = var.praxis.description
-  ingress             = var.praxis.ingress
-  launch_stage        = var.praxis.launch_stage
+  ingress             = "INGRESS_TRAFFIC_ALL"
+  launch_stage        = "GA"
   deletion_protection = true
 
   scaling {
-    max_instance_count = var.praxis.service_max_instances
+    max_instance_count = 20
   }
 
   template {
     service_account                  = var.praxis.service_account
-    execution_environment            = var.praxis.execution_environment
-    max_instance_request_concurrency = var.praxis.concurrency
-    session_affinity                 = var.praxis.session_affinity
-    timeout                          = var.praxis.timeout
+    execution_environment            = ""
+    max_instance_request_concurrency = 80
+    session_affinity                 = false
+    timeout                          = "300s"
 
     scaling {
-      max_instance_count = var.praxis.revision_max_instances
+      max_instance_count = 2
     }
 
     containers {
       image = var.praxis.image
 
       ports {
-        container_port = var.praxis.port
-        name           = var.praxis.port_name
+        container_port = 8080
+        name           = "http1"
       }
 
       resources {
         limits = {
-          cpu    = var.praxis.cpu
-          memory = var.praxis.memory
+          cpu    = "1"
+          memory = "512Mi"
         }
-        cpu_idle          = var.praxis.cpu_idle
-        startup_cpu_boost = var.praxis.startup_cpu_boost
+        cpu_idle          = true
+        startup_cpu_boost = true
       }
 
       dynamic "env" {
-        for_each = var.praxis.environment
+        for_each = merge(
+          { for env in var.praxis.environment : env.name => env if !contains(keys(local.praxis_public_environment), env.name) },
+          { for name, value in local.praxis_public_environment : name => { name = name, value = value, secret_ref = null } },
+        )
         content {
           name  = env.value.name
           value = env.value.value
@@ -113,12 +101,12 @@ resource "google_cloud_run_v2_service" "praxis" {
       }
 
       startup_probe {
-        initial_delay_seconds = var.praxis.startup_probe.initial_delay_seconds
-        timeout_seconds       = var.praxis.startup_probe.timeout_seconds
-        period_seconds        = var.praxis.startup_probe.period_seconds
-        failure_threshold     = var.praxis.startup_probe.failure_threshold
+        initial_delay_seconds = 0
+        timeout_seconds       = 240
+        period_seconds        = 240
+        failure_threshold     = 1
         tcp_socket {
-          port = var.praxis.startup_probe.port
+          port = 8080
         }
       }
     }

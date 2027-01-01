@@ -16,6 +16,12 @@ See [Atlas](https://github.com/DonalGeraghty/atlas-docs/blob/main/infrastructure
 | scripts/ | Read-only inventory and strict baseline plan checker |
 | docs/ | Adoption procedure, ownership and next phases |
 
+## Change Cloud Run settings
+
+Edit the service you want to change in [Nyx](environments/production/nyx.tf), [Janus](environments/production/janus.tf) or [Praxis](environments/production/praxis.tf). Each file holds the service's CPU, memory, scaling, request limits and health probes. Janus model defaults and the Praxis authorization mode also live here. Run a plan to preview any change.
+
+The private inputs select the services and supply production identifiers, image references, sensitive configuration and secret references. Actual credentials belong in Secret Manager. Existing private snapshots may still contain copies of settings moved into the repo. Terraform uses the values in the service files for those settings.
+
 ## Start here
 
 1. Read [Atlas-derived candidate inventory](docs/atlas-adoption.md), [adoption guide](docs/adoption.md) and [ownership boundaries](docs/ownership.md).
