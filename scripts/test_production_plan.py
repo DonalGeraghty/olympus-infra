@@ -64,6 +64,11 @@ class ProductionPlanTests(unittest.TestCase):
         self.assertIn("google_cloud_run_v2_service.praxis[0]", expected)
         self.assertFalse(planner.verify(original_plan, expected))
         self.assertTrue(planner.verify(baseline(inputs), expected))
+        inputs["nyx"] = {"image": "example.invalid/nyx:release"}
+        expected = planner.expected_addresses(inputs)
+        self.assertEqual(len(expected), 36)
+        self.assertIn("google_cloud_run_v2_service.nyx[0]", expected)
+        self.assertTrue(planner.verify(baseline(inputs), expected))
 
     def test_plan_only_and_private_output(self):
         inputs = fixture()
