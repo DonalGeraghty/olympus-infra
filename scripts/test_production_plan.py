@@ -54,7 +54,7 @@ class ProductionPlanTests(unittest.TestCase):
         drift = [{"mode": "managed", "change": {"actions": ["update"]}}]
         self.assertFalse(planner.verify(dict(plan, resource_drift=drift), expected))
 
-    def test_praxis_is_required_when_selected(self):
+    def test_cloud_run_services_are_required_when_selected(self):
         inputs = fixture()
         original_plan = baseline(inputs)
         self.assertEqual(len(planner.expected_addresses(dict(inputs, praxis=None))), 34)
@@ -69,6 +69,12 @@ class ProductionPlanTests(unittest.TestCase):
         self.assertEqual(len(expected), 36)
         self.assertIn("google_cloud_run_v2_service.nyx[0]", expected)
         self.assertTrue(planner.verify(baseline(inputs), expected))
+        before_janus = baseline(inputs)
+        inputs["janus"] = {"image": "example.invalid/janus:release"}
+        expected = planner.expected_addresses(inputs)
+        self.assertEqual(len(expected), 37)
+        self.assertIn("google_cloud_run_v2_service.janus[0]", expected)
+        self.assertFalse(planner.verify(before_janus, expected))
 
     def test_plan_only_and_private_output(self):
         inputs = fixture()
