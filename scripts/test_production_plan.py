@@ -54,6 +54,17 @@ class ProductionPlanTests(unittest.TestCase):
         drift = [{"mode": "managed", "change": {"actions": ["update"]}}]
         self.assertFalse(planner.verify(dict(plan, resource_drift=drift), expected))
 
+    def test_praxis_is_required_when_selected(self):
+        inputs = fixture()
+        original_plan = baseline(inputs)
+        self.assertEqual(len(planner.expected_addresses(dict(inputs, praxis=None))), 34)
+        inputs["praxis"] = {"image": "example.invalid/praxis:release"}
+        expected = planner.expected_addresses(inputs)
+        self.assertEqual(len(expected), 35)
+        self.assertIn("google_cloud_run_v2_service.praxis[0]", expected)
+        self.assertFalse(planner.verify(original_plan, expected))
+        self.assertTrue(planner.verify(baseline(inputs), expected))
+
     def test_plan_only_and_private_output(self):
         inputs = fixture()
         env = {
