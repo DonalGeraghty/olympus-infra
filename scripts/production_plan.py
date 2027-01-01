@@ -1,4 +1,4 @@
-"""Manual production drift check. Never expose Terraform output to public CI."""
+"""Production drift check. Never expose Terraform output to public CI."""
 
 import base64
 import json
@@ -35,6 +35,11 @@ def expected_addresses(inputs):
             raise ValueError("Unexpected inventory")
         for name in items:
             addresses.add(f"module.{resource}[{json.dumps(name, ensure_ascii=False)}]")
+    praxis = inputs.get("praxis")
+    if praxis is not None:
+        if not isinstance(praxis, dict) or not praxis:
+            raise ValueError("Invalid Praxis configuration")
+        addresses.add("google_cloud_run_v2_service.praxis[0]")
     return addresses
 
 
@@ -69,27 +74,27 @@ def run(folder):
     init = terraform(env, "init", "-input=false", "-lockfile=readonly",
                      f"-backend-config=bucket={bucket}", "-backend-config=prefix=olympus/production")
     if init.returncode:
-        return "Backend or provider initialization failed."
+        return "Backend or provider initialization failed.", 0
     # This identity cannot create a lock. Never reuse this snapshot for apply.
     result = terraform(env, "plan", "-input=false", "-lock=false", "-detailed-exitcode",
                        f"-var-file={variables}", f"-out={plan}")
     if result.returncode == 2:
-        return "Terraform proposed changes. Review a fresh plan privately."
+        return "Terraform proposed changes. Review a fresh plan privately.", 0
     if result.returncode:
-        return "Terraform refresh or planning failed."
+        return "Terraform refresh or planning failed.", 0
     shown = terraform(env, "show", "-json", str(plan))
     if shown.returncode or not verify(json.loads(shown.stdout), expected):
-        return "Baseline rejected. Check inventory and drift privately."
-    return None
+        return "Baseline rejected. Check inventory and drift privately.", 0
+    return None, len(expected)
 
 
 def main():
     try:
         with tempfile.TemporaryDirectory() as tmp:
-            failure = run(Path(tmp))
+            failure, count = run(Path(tmp))
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
         failure = "Production check failed. Verify configuration and access privately."
-    count = sum(count for _, count in GROUPS.values())
+        count = 0
     message = failure or f"Verified {count} managed resources. No changes or drift."
     print(message)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
